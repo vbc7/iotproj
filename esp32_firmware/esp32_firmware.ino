@@ -1,14 +1,15 @@
-// ESP32: DHT11 + Soil Moisture + MQ5 -> HTTP POST (JSON) to backend
+// ESP32: DHT11 + Soil Moisture + MQ5 -> HTTPS POST (JSON) to cloud backend
 // Library needed: "DHT sensor library" + "Adafruit Unified Sensor" (Adafruit)
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include "DHT.h"
 
 // ---------- CONFIG ----------
 const char* WIFI_SSID = "YOUR_WIFI";
 const char* WIFI_PASS = "YOUR_PASSWORD";
-const char* SERVER_URL = "http://192.168.1.10:3000/api/readings"; // PC running server
-const char* API_KEY    = "change-me";
+const char* SERVER_URL = "https://YOUR-APP.onrender.com/api/readings";
+const char* API_KEY    = "your-secret-key";   // same as API_KEY on Render
 const char* DEVICE_ID  = "esp32-01";
 
 #define DHT_PIN    4
@@ -77,8 +78,11 @@ void loop() {
 
     connectWiFi();
     if (WiFi.status() == WL_CONNECTED) {
+      WiFiClientSecure client;
+      client.setInsecure();          // skips certificate check; fine for a project
       HTTPClient http;
-      http.begin(SERVER_URL);
+      http.setTimeout(15000);        // free tier can be slow to wake up
+      http.begin(client, SERVER_URL);
       http.addHeader("Content-Type", "application/json");
       http.addHeader("x-api-key", API_KEY);
       int code = http.POST(json);
