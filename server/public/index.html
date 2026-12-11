@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IoT Environment Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;background:#f3f5f7;color:#222}
+  header{background:#1f3a5f;color:#fff;padding:14px 20px;font-size:20px}
+  .wrap{max-width:1000px;margin:auto;padding:16px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .card{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0002}
+  .card h3{margin:0 0 6px;font-size:14px;color:#666}
+  .card .v{font-size:30px;font-weight:bold}
+  #alerts{margin:14px 0}
+  .alert{background:#ffe3e3;border-left:5px solid #d00;padding:10px;margin-bottom:6px;border-radius:4px}
+  .ok{background:#e3f7e8;border-left:5px solid #2a9d4b;padding:10px;border-radius:4px}
+  canvas{background:#fff;border-radius:8px;padding:10px;margin-top:14px}
+  small{color:#777}
+</style>
+</head>
+<body>
+<header>IoT Environment & Soil Monitor</header>
+<div class="wrap">
+  <div id="alerts"></div>
+  <div class="cards">
+    <div class="card"><h3>Temperature</h3><div class="v" id="t">--</div></div>
+    <div class="card"><h3>Humidity</h3><div class="v" id="h">--</div></div>
+    <div class="card"><h3>Soil Moisture</h3><div class="v" id="s">--</div></div>
+    <div class="card"><h3>Gas Level (raw)</h3><div class="v" id="g">--</div></div>
+  </div>
+  <small id="ts"></small>
+  <canvas id="c1" height="110"></canvas>
+  <canvas id="c2" height="110"></canvas>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const mk=(id,datasets)=>new Chart($(id),{type:'line',data:{labels:[],datasets},options:{animation:false,scales:{x:{ticks:{maxTicksLimit:8}}}}});
+const ds=(l,c)=>({label:l,data:[],borderColor:c,tension:.3,pointRadius:0});
+const c1=mk('c1',[ds('Temp (°C)','#e76f51'),ds('Humidity (%)','#2a9d8f'),ds('Soil (%)','#8a5a2b')]);
+const c2=mk('c2',[ds('Gas (raw)','#6a4c93')]);
+async function load(){
+  try{
+    const hist=await (await fetch('/api/readings?limit=60')).json();
+    if(!hist.length)return;
+    const l=hist[hist.length-1];
+    $('t').textContent=l.temperature+' °C';
+    $('h').textContent=l.humidity+' %';
+    $('s').textContent=l.soilMoisture+' %';
+    $('g').textContent=l.gasRaw;
+    $('ts').textContent='Last update: '+new Date(l.createdAt).toLocaleString();
+    $('alerts').innerHTML=l.alerts.length
+      ?l.alerts.map(a=>`<div class="alert">⚠ ${a}</div>`).join('')
+      :'<div class="ok">All readings normal</div>';
+    const labels=hist.map(r=>new Date(r.createdAt).toLocaleTimeString());
+    c1.data.labels=labels;c2.data.labels=labels;
+    c1.data.datasets[0].data=hist.map(r=>r.temperature);
+    c1.data.datasets[1].data=hist.map(r=>r.humidity);
+    c1.data.datasets[2].data=hist.map(r=>r.soilMoisture);
+    c2.data.datasets[0].data=hist.map(r=>r.gasRaw);
+    c1.update();c2.update();
+  }catch(e){console.error(e)}
+}
+load();setInterval(load,5000);
+</script>
+</body>
+</html>
