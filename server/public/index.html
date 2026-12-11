@@ -35,30 +35,25 @@
   <canvas id="c2" height="110"></canvas>
 </div>
 <script>
-const $=id=>document.getElementById(id);
-const mk=(id,datasets)=>new Chart($(id),{type:'line',data:{labels:[],datasets},options:{animation:false,scales:{x:{ticks:{maxTicksLimit:8}}}}});
+const mk=(id,datasets)=>new Chart(document.getElementById(id),{type:'line',data:{labels:[],datasets},options:{animation:false,scales:{x:{ticks:{maxTicksLimit:8}}}}});
 const ds=(l,c)=>({label:l,data:[],borderColor:c,tension:.3,pointRadius:0});
 const c1=mk('c1',[ds('Temp (°C)','#e76f51'),ds('Humidity (%)','#2a9d8f'),ds('Soil (%)','#8a5a2b')]);
 const c2=mk('c2',[ds('Gas (raw)','#6a4c93')]);
 async function load(){
   try{
-    const hist=await (await fetch('/api/readings?limit=60')).json();
-    if(!hist.length)return;
-    const l=hist[hist.length-1];
-    $('t').textContent=l.temperature+' °C';
-    $('h').textContent=l.humidity+' %';
-    $('s').textContent=l.soilMoisture+' %';
-    $('g').textContent=l.gasRaw;
-    $('ts').textContent='Last update: '+new Date(l.createdAt).toLocaleString();
-    $('alerts').innerHTML=l.alerts.length
-      ?l.alerts.map(a=>`<div class="alert">⚠ ${a}</div>`).join('')
-      :'<div class="ok">All readings normal</div>';
-    const labels=hist.map(r=>new Date(r.createdAt).toLocaleTimeString());
+    const h=await (await fetch('/api/readings?limit=60')).json();
+    if(!h.length)return;
+    const l=h[h.length-1];
+    t.textContent=l.temperature+' °C';document.getElementById('h').textContent=l.humidity+' %';
+    s.textContent=l.soilMoisture+' %';g.textContent=l.gasRaw;
+    ts.textContent='Last update: '+new Date(l.createdAt).toLocaleString();
+    alerts.innerHTML=l.alerts.length?l.alerts.map(a=>`<div class="alert">⚠ ${a}</div>`).join(''):'<div class="ok">All readings normal</div>';
+    const labels=h.map(r=>new Date(r.createdAt).toLocaleTimeString());
     c1.data.labels=labels;c2.data.labels=labels;
-    c1.data.datasets[0].data=hist.map(r=>r.temperature);
-    c1.data.datasets[1].data=hist.map(r=>r.humidity);
-    c1.data.datasets[2].data=hist.map(r=>r.soilMoisture);
-    c2.data.datasets[0].data=hist.map(r=>r.gasRaw);
+    c1.data.datasets[0].data=h.map(r=>r.temperature);
+    c1.data.datasets[1].data=h.map(r=>r.humidity);
+    c1.data.datasets[2].data=h.map(r=>r.soilMoisture);
+    c2.data.datasets[0].data=h.map(r=>r.gasRaw);
     c1.update();c2.update();
   }catch(e){console.error(e)}
 }
