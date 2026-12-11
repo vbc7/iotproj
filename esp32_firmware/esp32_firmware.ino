@@ -12,8 +12,8 @@ const char* API_KEY    = "mykey12345";
 const char* DEVICE_ID  = "esp32-01";
 
 #define DHT_PIN    4
-#define SOIL_PIN   34   // ADC1
-#define MQ5_PIN    35   // ADC1 (use 5V->3.3V voltage divider on AO!)
+#define SOIL_PIN   34   
+#define MQ5_PIN    35   
 #define BUZZER_PIN 26
 
 const int SOIL_DRY = 3200;   //(calibrate)
