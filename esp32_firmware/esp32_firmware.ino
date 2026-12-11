@@ -4,11 +4,11 @@
 #include <HTTPClient.h>
 #include "DHT.h"
 
-// ---------- CONFIG ----------
+
 const char* WIFI_SSID = "v";
 const char* WIFI_PASS = "1234567890";
 const char* SERVER_URL = "https://iotproj-08c4.onrender.com";
-const char* API_KEY    = "mykey12345";   // same as API_KEY on Render
+const char* API_KEY    = "mykey12345"; 
 const char* DEVICE_ID  = "esp32-01";
 
 #define DHT_PIN    4
@@ -16,13 +16,13 @@ const char* DEVICE_ID  = "esp32-01";
 #define MQ5_PIN    35   // ADC1 (use 5V->3.3V voltage divider on AO!)
 #define BUZZER_PIN 26
 
-const int SOIL_DRY = 3200;   // raw ADC in air/dry soil  (calibrate)
-const int SOIL_WET = 1300;   // raw ADC in water         (calibrate)
-const int GAS_ALARM_RAW = 2000; // local buzzer threshold (calibrate after warm-up)
+const int SOIL_DRY = 3200;   //(calibrate)
+const int SOIL_WET = 1300;   //(calibrate)
+const int GAS_ALARM_RAW = 2000; //(calibrate after warm-up)
 
 const unsigned long SEND_INTERVAL_MS = 15000;
 const int SAMPLES = 10;
-// ----------------------------
+
 
 DHT dht(DHT_PIN, DHT11);
 unsigned long lastSend = 0;
@@ -54,7 +54,7 @@ void setup() {
 }
 
 void loop() {
-  // local gas alarm runs continuously
+
   int gasRaw = readAvg(MQ5_PIN);
   digitalWrite(BUZZER_PIN, gasRaw > GAS_ALARM_RAW ? HIGH : LOW);
 
@@ -78,9 +78,9 @@ void loop() {
     connectWiFi();
     if (WiFi.status() == WL_CONNECTED) {
       WiFiClientSecure client;
-      client.setInsecure();          // skips certificate check; fine for a project
+      client.setInsecure();         
       HTTPClient http;
-      http.setTimeout(15000);        // free tier can be slow to wake up
+      http.setTimeout(15000);
       http.begin(client, SERVER_URL);
       http.addHeader("Content-Type", "application/json");
       http.addHeader("x-api-key", API_KEY);
