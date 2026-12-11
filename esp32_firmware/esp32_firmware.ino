@@ -6,10 +6,10 @@
 #include "DHT.h"
 
 // ---------- CONFIG ----------
-const char* WIFI_SSID = "YOUR_WIFI";
-const char* WIFI_PASS = "YOUR_PASSWORD";
-const char* SERVER_URL = "https://YOUR-APP.onrender.com/api/readings";
-const char* API_KEY    = "your-secret-key";   // same as API_KEY on Render
+const char* WIFI_SSID = "v";
+const char* WIFI_PASS = "1234567890";
+const char* SERVER_URL = "https://iotproj-08c4.onrender.com";
+const char* API_KEY    = "mykey12345";   // same as API_KEY on Render
 const char* DEVICE_ID  = "esp32-01";
 
 #define DHT_PIN    4
