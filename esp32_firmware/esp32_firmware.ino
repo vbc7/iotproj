@@ -1,5 +1,4 @@
-// ESP32: DHT11 + Soil Moisture + MQ5 -> HTTPS POST (JSON) to cloud backend
-// Library needed: "DHT sensor library" + "Adafruit Unified Sensor" (Adafruit)
+
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
